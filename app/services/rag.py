@@ -11,6 +11,8 @@ async def retrieve_relevant_memories(query: str) -> list[dict]:
     cfg = get_config()
     if not cfg.rag.enabled:
         return []
+    if not cfg.rag.vector_search_enabled:
+        return []
 
     # 1. 向量化查询
     query_emb = await embed_text(query)

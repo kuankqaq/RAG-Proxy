@@ -116,6 +116,7 @@ async def get_config_info():
         "reranker_provider": cfg.reranker.provider,
         "reranker_model": cfg.reranker.model,
         "rag_enabled": cfg.rag.enabled,
+        "rag_vector_search_enabled": cfg.rag.vector_search_enabled,
         "rag_top_k": cfg.rag.top_k,
         "rag_top_n": cfg.rag.top_n,
         "auto_memory": cfg.rag.auto_memory,
@@ -124,6 +125,7 @@ async def get_config_info():
 
 class UpdateRAGConfig(BaseModel):
     enabled: bool | None = None
+    vector_search_enabled: bool | None = None
     top_k: int | None = None
     top_n: int | None = None
     auto_memory: bool | None = None
@@ -135,6 +137,8 @@ async def update_rag_config(req: UpdateRAGConfig):
     cfg = get_config()
     if req.enabled is not None:
         cfg.rag.enabled = req.enabled
+    if req.vector_search_enabled is not None:
+        cfg.rag.vector_search_enabled = req.vector_search_enabled
     if req.top_k is not None:
         cfg.rag.top_k = req.top_k
     if req.top_n is not None:

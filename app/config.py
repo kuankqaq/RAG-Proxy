@@ -41,6 +41,7 @@ class RerankerConfig(BaseModel):
 
 class RAGConfig(BaseModel):
     enabled: bool = True
+    vector_search_enabled: bool = True
     top_k: int = 20
     top_n: int = 5
     auto_memory: bool = True
