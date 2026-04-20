@@ -1,4 +1,4 @@
-server:
+﻿server:
   host: "0.0.0.0"
   port: 9191
   api_keys:
@@ -36,6 +36,34 @@ rag:
     ---
     {memories}
     ---
+
+agents:
+  - name: "responder"
+    role: "responder"
+    model: "Qwen/Qwen3-8B"
+    enabled: true
+    timeout_seconds: 30
+    retries: 0
+    allowed_tools: ["memory.search", "knowledge.search", "conversation.meta"]
+  - name: "planner"
+    role: "planner"
+    model: "Qwen/Qwen3-8B"
+    enabled: true
+    timeout_seconds: 20
+    retries: 0
+    allowed_tools: ["memory.search", "knowledge.search"]
+
+orchestrator:
+  primary_agent: "responder"
+  planner_agent: "planner"
+  max_upgrades: 1
+  total_timeout_seconds: 40
+  complex_input_chars: 1200
+
+safety:
+  enabled: true
+  mode: "moderate"
+  blocked_keywords: ["api_key", "access_token", "authorization", "password", "密码"]
 
 data:
   db_path: "./data/rag.db"

@@ -152,8 +152,10 @@ async def stats():
     conv_count = (await db.execute_fetchall("SELECT COUNT(*) as c FROM conversations"))[0]["c"]
     mem_count = (await db.execute_fetchall("SELECT COUNT(*) as c FROM memories"))[0]["c"]
     doc_count = (await db.execute_fetchall("SELECT COUNT(*) as c FROM documents"))[0]["c"]
-    vec_count = vector_store.get_collection().count()
-    knowledge_vec_count = vector_store.get_knowledge_collection().count()
+    # Avoid direct vector count calls here. Certain Chroma data/layout mismatches
+    # can crash the process at count() level. Keep stats endpoint resilient.
+    vec_count = None
+    knowledge_vec_count = None
     return {
         "conversations": conv_count,
         "memories_db": mem_count,
