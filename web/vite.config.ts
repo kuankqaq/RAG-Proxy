@@ -5,8 +5,8 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      '/v1': 'http://localhost:8000',
-      '/api': 'http://localhost:8000',
+      '/v1': 'http://localhost:9191',
+      '/api': 'http://localhost:9191',
     },
   },
   build: {

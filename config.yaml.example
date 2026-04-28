@@ -1,4 +1,4 @@
-﻿server:
+server:
   host: "0.0.0.0"
   port: 9191
   api_keys:
@@ -6,24 +6,24 @@
 
 upstream:
   base_url: "https://api.siliconflow.cn/v1"
-  api_key: ""
+  api_key: "sk-your-upstream-api-key"
   default_model: "Qwen/Qwen3-8B"
 
 summarizer:
   base_url: "https://api.siliconflow.cn/v1"
-  api_key: ""
+  api_key: "sk-your-summarizer-api-key"
   model: "Qwen/Qwen3-8B"
 
 embedding:
   base_url: "https://api.siliconflow.cn/v1"
-  api_key: ""
+  api_key: "sk-your-embedding-api-key"
   model: "BAAI/bge-m3"
   dimensions: 1536
 
 reranker:
   provider: "siliconflow"
   base_url: "https://api.siliconflow.cn/v1"
-  api_key: ""
+  api_key: "sk-your-reranker-api-key"
   model: "BAAI/bge-reranker-v2-m3"
 
 rag:

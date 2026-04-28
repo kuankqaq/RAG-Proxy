@@ -3,9 +3,11 @@ from nonebot.adapters.onebot.v11 import Bot, MessageEvent, GroupMessageEvent, Me
 from nonebot.rule import to_me
 import httpx
 
-BASE_URL = "http://192.168.1.4:9191/v1"
-API_KEY = "sk-rag-proxy-default-key"
-MODEL = "Qwen/Qwen3-8B"
+import os
+
+BASE_URL = os.getenv("RAG_PROXY_BASE_URL", "http://localhost:9191/v1")
+API_KEY = os.getenv("RAG_PROXY_API_KEY", "")
+MODEL = os.getenv("RAG_PROXY_MODEL", "Qwen/Qwen3-8B")
 
 rag_chat = on_message(rule=to_me(), priority=99, block=True)
 
