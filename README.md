@@ -2,6 +2,8 @@
 
 OpenAI 兼容的低延迟 RAG 中间层（支持 Agent 编排）。
 
+> 请复制 `config.yaml.example` 为 `config.yaml` 后按需修改。
+
 ## 核心能力
 
 - OpenAI 兼容接口：`/v1/chat/completions`、`/v1/models`
@@ -14,13 +16,17 @@ OpenAI 兼容的低延迟 RAG 中间层（支持 Agent 编排）。
 ## 快速开始
 
 ```bash
-# 安装后端
+# 1. 安装后端
 pip install -e .
 
-# 安装并构建前端
+# 2. 创建配置文件
+cp config.yaml.example config.yaml   # Linux/macOS
+# Copy-Item config.yaml.example config.yaml  # Windows PowerShell
+
+# 3. 安装并构建前端
 cd web && npm install && npm run build && cd ..
 
-# 启动
+# 4. 启动
 python -m app.main
 ```
 
@@ -37,17 +43,57 @@ npm.cmd run build
 - API 基址：`http://localhost:9191/v1`
 - 默认 API Key：`sk-rag-proxy-default-key`
 - WebUI：`http://localhost:9191/`
+- CLI：`rag-proxy`（或 `python -m app.main`）
+
+## 管理 API
+
+所有管理接口需在 Header 中携带 API Key：`Authorization: Bearer <your-key>`
+
+### 聊天记录
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/api/admin/conversations` | 列出会话（支持 `limit`/`offset`/`search`） |
+| GET | `/api/admin/conversations/{id}` | 获取会话详情及消息 |
+| DELETE | `/api/admin/conversations/{id}` | 删除指定会话 |
+| DELETE | `/api/admin/conversations/all` | 清空所有聊天记录 |
+
+### 记忆管理
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/api/admin/memories` | 列出记忆（支持 `limit`/`offset`/`search`） |
+| POST | `/api/admin/memories` | 手动添加记忆（body: `{content, category}`） |
+| DELETE | `/api/admin/memories/{id}` | 删除指定记忆（同步清空向量） |
+| DELETE | `/api/admin/memories/all` | 清空所有记忆（SQLite + ChromaDB） |
+
+### 知识库
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| POST | `/api/admin/knowledge/upload` | 上传文件（`.txt/.md/.pdf`，≤50MB） |
+| GET | `/api/admin/knowledge/documents` | 列出文档 |
+| GET | `/api/admin/knowledge/documents/{id}` | 获取文档详情 |
+| DELETE | `/api/admin/knowledge/documents/{id}` | 删除文档（同步清空文件与向量） |
+| DELETE | `/api/admin/knowledge/documents/all` | 清空所有知识库文档 |
+
+### 配置与统计
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/api/admin/config` | 查看当前配置（不暴露密钥） |
+| PUT | `/api/admin/config/rag` | 动态更新 RAG 参数（`enabled`/`top_k` 等） |
+| GET | `/api/admin/stats` | 统计（会话数/记忆数/文档数）
 
 ## 配置说明
 
-主要配置在 `config.yaml`：
+配置通过 `config.yaml`（复制 `config.yaml.example` 后修改，已被 `.gitignore` 忽略）。
+
+主要配置项：
 
 - `upstream/summarizer/embedding/reranker`：模型与上游服务
 - `agents`：可用 Agent 白名单与超时策略
 - `orchestrator`：编排策略（主 Agent、升级预算、总超时）
 - `rag.vector_search_enabled`：是否启用向量检索（默认 `true`）
+- `safety.blocked_keywords`：输出脱敏关键词列表
 
-建议通过环境变量注入密钥：
+建议仅通过环境变量注入密钥（`config.yaml` 中的密钥字段留空即可）：
 
 - `RAG_PROXY_API_KEYS`（逗号分隔）
 - `UPSTREAM_API_KEY`
